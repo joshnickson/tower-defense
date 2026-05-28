@@ -13,32 +13,46 @@ export function gridOffset(canvasWidth: number, canvasHeight: number): { x: numb
   };
 }
 
+// Deterministic per-cell pseudo-random ∈ [0, 1)
+function cellHash(c: number, r: number): number {
+  let h = (c | 0) * 374761393 + (r | 0) * 668265263;
+  h = (h ^ (h >>> 13)) >>> 0;
+  h = Math.imul(h, 1274126177) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
 export function drawGrid(ctx: CanvasRenderingContext2D, canvasWidth: number, canvasHeight: number): void {
   const { cellSize, cols, rows } = config.grid;
   const { x: ox, y: oy } = gridOffset(canvasWidth, canvasHeight);
-  const gridWidth = cols * cellSize;
-  const gridHeight = rows * cellSize;
+  const { grassLight, grassDark, grassDetail, grassMidDetail } = config.colors;
 
   ctx.save();
 
-  ctx.fillStyle = config.colors.gridOverlay;
-  ctx.fillRect(ox, oy, gridWidth, gridHeight);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = ox + c * cellSize;
+      const y = oy + r * cellSize;
+      ctx.fillStyle = ((c + r) & 1) === 0 ? grassLight : grassDark;
+      ctx.fillRect(x, y, cellSize, cellSize);
 
-  ctx.strokeStyle = config.colors.gridLines;
-  ctx.lineWidth = 1;
-
-  for (let c = 0; c <= cols; c++) {
-    ctx.beginPath();
-    ctx.moveTo(ox + c * cellSize, oy);
-    ctx.lineTo(ox + c * cellSize, oy + gridHeight);
-    ctx.stroke();
-  }
-
-  for (let r = 0; r <= rows; r++) {
-    ctx.beginPath();
-    ctx.moveTo(ox, oy + r * cellSize);
-    ctx.lineTo(ox + gridWidth, oy + r * cellSize);
-    ctx.stroke();
+      const h = cellHash(c, r);
+      if (h < 0.07) {
+        // Tall grass tuft: three vertical blades
+        ctx.fillStyle = grassDetail;
+        ctx.fillRect(x + 5, y + 7, 2, 4);
+        ctx.fillRect(x + 9, y + 6, 2, 5);
+        ctx.fillRect(x + 7, y + 5, 2, 6);
+      } else if (h < 0.18) {
+        // Tiny grass speckle
+        ctx.fillStyle = grassMidDetail;
+        ctx.fillRect(x + 4, y + 8, 2, 2);
+        ctx.fillRect(x + 10, y + 11, 2, 2);
+      } else if (h < 0.24) {
+        // Lone pebble
+        ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
+        ctx.fillRect(x + 8, y + 4, 2, 2);
+      }
+    }
   }
 
   ctx.restore();

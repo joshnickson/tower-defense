@@ -5,11 +5,15 @@
     "rows": 48
   },
   "colors": {
-    "background": "#b6d8d9",
-    "gridOverlay": "rgba(0, 0, 0, 0.15)",
-    "gridLines": "rgba(0, 0, 0, 0.18)",
-    "pathBorder": "#5baee0",
-    "pathFill": "#5baee0"
+    "background": "#2c3e2e",
+    "grassLight": "#7ab85f",
+    "grassDark": "#74b259",
+    "grassDetail": "#3a7a2f",
+    "grassMidDetail": "#5fa047",
+    "gridOverlay": "rgba(0, 0, 0, 0)",
+    "gridLines": "rgba(0, 0, 0, 0)",
+    "pathBorder": "#8b6f3d",
+    "pathFill": "#e0bd75"
   },
   "player": {
     "startingMoney": 100,

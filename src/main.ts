@@ -9,6 +9,7 @@ import { drawUI } from "./ui";
 
 const canvas = document.getElementById("game") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d")!;
+ctx.imageSmoothingEnabled = false;
 
 const enemies: Enemy[] = [];
 const towers: Tower[] = [];
@@ -93,9 +94,9 @@ function draw(): void {
   ctx.fillStyle = config.colors.background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+  drawGrid(ctx, canvas.width, canvas.height);
   drawPath(ctx, canvas.width, canvas.height);
   drawTowers(ctx, towers, canvas.width, canvas.height);
-  drawGrid(ctx, canvas.width, canvas.height);
 
   if (hoverCell && !gameState.gameOver) {
     const { col, row } = hoverCell;

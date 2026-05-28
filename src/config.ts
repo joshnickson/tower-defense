@@ -8,6 +8,10 @@ export interface GameConfig {
   };
   colors: {
     background: string;
+    grassLight: string;
+    grassDark: string;
+    grassDetail: string;
+    grassMidDetail: string;
     gridOverlay: string;
     gridLines: string;
     pathBorder: string;

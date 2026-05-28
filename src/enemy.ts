@@ -50,11 +50,67 @@ export class Enemy {
 
   draw(ctx: CanvasRenderingContext2D): void {
     if (this.done) return;
+    const x = Math.round(this.x);
+    const y = Math.round(this.y);
+
     ctx.save();
+
+    // Shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
     ctx.beginPath();
-    ctx.arc(this.x, this.y, config.enemy.radius, 0, Math.PI * 2);
-    ctx.fillStyle = "#e03030";
+    ctx.ellipse(x, y + 6, 6, 1.5, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Body outline (darker)
+    ctx.fillStyle = "#3c2a55";
+    ctx.beginPath();
+    ctx.ellipse(x, y, 7, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body main (purple)
+    ctx.fillStyle = "#7a5aa8";
+    ctx.beginPath();
+    ctx.ellipse(x, y - 0.5, 5.5, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Belly highlight
+    ctx.fillStyle = "#b89cda";
+    ctx.beginPath();
+    ctx.ellipse(x, y + 2, 3, 1.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ears (pointy triangles)
+    ctx.fillStyle = "#3c2a55";
+    ctx.beginPath();
+    ctx.moveTo(x - 5, y - 4);
+    ctx.lineTo(x - 3, y - 7);
+    ctx.lineTo(x - 2, y - 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x + 2, y - 4);
+    ctx.lineTo(x + 3, y - 7);
+    ctx.lineTo(x + 5, y - 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Eyes (white sclera then black pupil)
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(x - 3, y - 2, 2, 2);
+    ctx.fillRect(x + 1, y - 2, 2, 2);
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(x - 2, y - 1, 1, 1);
+    ctx.fillRect(x + 2, y - 1, 1, 1);
+
+    // HP bar above
+    const hpRatio = Math.max(0, this.hp / config.enemy.hp);
+    if (hpRatio < 1) {
+      ctx.fillStyle = "#202020";
+      ctx.fillRect(x - 7, y - 11, 14, 3);
+      ctx.fillStyle = hpRatio > 0.5 ? "#5ad05a" : hpRatio > 0.25 ? "#f0c040" : "#e04040";
+      ctx.fillRect(x - 6, y - 10, Math.round(12 * hpRatio), 1);
+    }
+
     ctx.restore();
   }
 }

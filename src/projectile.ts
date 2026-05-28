@@ -52,11 +52,32 @@ export class Projectile {
 
   draw(ctx: CanvasRenderingContext2D): void {
     if (this.done) return;
+    const r = config.tower.projectileRadius;
     ctx.save();
+
+    // Top red half
     ctx.beginPath();
-    ctx.arc(this.x, this.y, config.tower.projectileRadius, 0, Math.PI * 2);
-    ctx.fillStyle = "#f0c040";
+    ctx.arc(this.x, this.y, r, Math.PI, 2 * Math.PI);
+    ctx.fillStyle = "#e03333";
     ctx.fill();
+
+    // Bottom white half
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, r, 0, Math.PI);
+    ctx.fillStyle = "#f5f5f5";
+    ctx.fill();
+
+    // Black band
+    ctx.fillStyle = "#202020";
+    ctx.fillRect(this.x - r, this.y - 0.5, r * 2, 1);
+
+    // Outline
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, r, 0, 2 * Math.PI);
+    ctx.strokeStyle = "#202020";
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
     ctx.restore();
   }
 }

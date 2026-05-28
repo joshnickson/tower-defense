@@ -91,6 +91,41 @@ export function canPlace(col: number, row: number, pathCells: Set<string>, tower
   return true;
 }
 
+export function drawPokeBall(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number): void {
+  // Top red half
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, Math.PI, 2 * Math.PI);
+  ctx.fillStyle = "#e03333";
+  ctx.fill();
+
+  // Bottom white half
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI);
+  ctx.fillStyle = "#f5f5f5";
+  ctx.fill();
+
+  // Black band across middle
+  ctx.fillStyle = "#202020";
+  ctx.fillRect(cx - radius, cy - 1, radius * 2, 2);
+
+  // Outline
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+  ctx.strokeStyle = "#202020";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // Center button
+  const btn = Math.max(1.5, radius * 0.32);
+  ctx.beginPath();
+  ctx.arc(cx, cy, btn, 0, 2 * Math.PI);
+  ctx.fillStyle = "#f5f5f5";
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#202020";
+  ctx.stroke();
+}
+
 export function drawTowers(
   ctx: CanvasRenderingContext2D,
   towers: Tower[],
@@ -101,9 +136,16 @@ export function drawTowers(
   const { x: ox, y: oy } = gridOffset(canvasWidth, canvasHeight);
   const { cellSize } = config.grid;
   ctx.save();
-  ctx.fillStyle = "#2a5fb8";
+
   for (const t of towers) {
-    ctx.fillRect(ox + t.col * cellSize + 1, oy + t.row * cellSize + 1, cellSize - 2, cellSize - 2);
+    const cx = ox + t.col * cellSize + cellSize / 2;
+    const cy = oy + t.row * cellSize + cellSize / 2;
+    // Soft drop shadow under ball
+    ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + cellSize / 2 - 1, cellSize / 2 - 1, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    drawPokeBall(ctx, cx, cy, cellSize / 2 - 1);
   }
   ctx.restore();
 }
@@ -123,10 +165,11 @@ export function drawRangeCircle(
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, rangePx, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(42, 95, 184, 0.08)";
+  ctx.fillStyle = "rgba(255, 240, 200, 0.18)";
   ctx.fill();
-  ctx.strokeStyle = "rgba(42, 95, 184, 0.5)";
-  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 3]);
+  ctx.strokeStyle = "rgba(32, 32, 32, 0.65)";
+  ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
 }
@@ -141,8 +184,13 @@ export function drawHover(
 ): void {
   const { x: ox, y: oy } = gridOffset(canvasWidth, canvasHeight);
   const { cellSize } = config.grid;
+  const x = ox + col * cellSize;
+  const y = oy + row * cellSize;
   ctx.save();
-  ctx.fillStyle = valid ? "rgba(42, 95, 184, 0.4)" : "rgba(200, 50, 50, 0.3)";
-  ctx.fillRect(ox + col * cellSize, oy + row * cellSize, cellSize, cellSize);
+  ctx.fillStyle = valid ? "rgba(255, 240, 180, 0.45)" : "rgba(200, 50, 50, 0.35)";
+  ctx.fillRect(x, y, cellSize, cellSize);
+  ctx.strokeStyle = valid ? "#fff8c8" : "#ff8080";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x + 0.5, y + 0.5, cellSize - 1, cellSize - 1);
   ctx.restore();
 }
