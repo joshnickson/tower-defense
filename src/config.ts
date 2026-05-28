@@ -14,6 +14,7 @@ export interface GameConfig {
     pathFill: string;
   };
   path: {
+    pathWidth: number;
     waypoints: [number, number][];
   };
 }

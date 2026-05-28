@@ -7,33 +7,43 @@ function cellCenter(col: number, row: number, ox: number, oy: number): { x: numb
 }
 
 function tracePath(ctx: CanvasRenderingContext2D, waypoints: [number, number][], ox: number, oy: number): void {
-  let started = false;
-  for (const [col, row] of waypoints) {
-    const { x, y } = cellCenter(col, row, ox, oy);
-    if (!started) { ctx.moveTo(x, y); started = true; }
-    else ctx.lineTo(x, y);
+  const pts = waypoints.map(([col, row]) => cellCenter(col, row, ox, oy));
+  if (pts.length < 2) return;
+
+  ctx.moveTo(pts[0]!.x, pts[0]!.y);
+
+  for (let i = 1; i < pts.length - 1; i++) {
+    const curr = pts[i]!;
+    const next = pts[i + 1]!;
+    const midX = (curr.x + next.x) / 2;
+    const midY = (curr.y + next.y) / 2;
+    ctx.quadraticCurveTo(curr.x, curr.y, midX, midY);
   }
+
+  const last = pts[pts.length - 1]!;
+  ctx.lineTo(last.x, last.y);
 }
 
 export function drawPath(ctx: CanvasRenderingContext2D, canvasWidth: number, canvasHeight: number): void {
-  const { waypoints } = config.path;
+  const { waypoints, pathWidth } = config.path;
   if (waypoints.length < 2) return;
 
   const { cellSize } = config.grid;
   const { x: ox, y: oy } = gridOffset(canvasWidth, canvasHeight);
+  const widthPx = pathWidth * cellSize;
 
   ctx.save();
-  ctx.lineCap = "square";
-  ctx.lineJoin = "miter";
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
 
   ctx.strokeStyle = config.colors.pathBorder;
-  ctx.lineWidth = cellSize - 2;
+  ctx.lineWidth = widthPx + 4;
   ctx.beginPath();
   tracePath(ctx, waypoints, ox, oy);
   ctx.stroke();
 
   ctx.strokeStyle = config.colors.pathFill;
-  ctx.lineWidth = cellSize - 8;
+  ctx.lineWidth = widthPx - 4;
   ctx.beginPath();
   tracePath(ctx, waypoints, ox, oy);
   ctx.stroke();
