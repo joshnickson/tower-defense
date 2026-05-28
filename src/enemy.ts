@@ -5,6 +5,7 @@ export class Enemy {
   x: number;
   y: number;
   done: boolean = false;
+  reachedEnd: boolean = false;
   hp: number;
 
   private polyline: PathPolyline;
@@ -39,6 +40,7 @@ export class Enemy {
     this.distTraveled += config.enemy.speed * dt;
     if (this.distTraveled >= this.polyline.totalLength) {
       this.done = true;
+      this.reachedEnd = true;
       return;
     }
     const pos = positionAtDistance(this.polyline, this.distTraveled);

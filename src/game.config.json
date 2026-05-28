@@ -11,17 +11,31 @@
     "pathBorder": "#5baee0",
     "pathFill": "#5baee0"
   },
+  "player": {
+    "startingMoney": 100,
+    "startingHealth": 20
+  },
   "enemy": {
     "speed": 80,
     "radius": 6,
-    "hp": 3
+    "hp": 3,
+    "bounty": 10,
+    "damage": 1
   },
   "tower": {
+    "cost": 25,
     "range": 5,
     "fireRate": 1,
     "projectileDamage": 1,
     "projectileSpeed": 200,
     "projectileRadius": 3
+  },
+  "waves": {
+    "preparationTime": 5,
+    "interWaveTime": 8,
+    "spawnInterval": 0.8,
+    "baseEnemyCount": 5,
+    "enemyCountIncrement": 2
   },
   "path": {
     "pathWidth": 5,

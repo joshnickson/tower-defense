@@ -13,17 +13,31 @@ export interface GameConfig {
     pathBorder: string;
     pathFill: string;
   };
+  player: {
+    startingMoney: number;
+    startingHealth: number;
+  };
   enemy: {
     speed: number;
     radius: number;
     hp: number;
+    bounty: number;
+    damage: number;
   };
   tower: {
+    cost: number;
     range: number;
     fireRate: number;
     projectileDamage: number;
     projectileSpeed: number;
     projectileRadius: number;
+  };
+  waves: {
+    preparationTime: number;
+    interWaveTime: number;
+    spawnInterval: number;
+    baseEnemyCount: number;
+    enemyCountIncrement: number;
   };
   path: {
     pathWidth: number;
