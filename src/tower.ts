@@ -97,39 +97,97 @@ export function canPlace(col: number, row: number, pathCells: Set<string>, tower
   return true;
 }
 
-export function drawPokeBall(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number): void {
-  // Top red half
+export function drawCastle(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number): void {
+  const r = radius;
+  const round = Math.round;
+
+  const stone = "#bdb6a8";
+  const stoneDark = "#8e8676";
+  const stoneShadow = "#5a5450";
+  const gateColor = "#2a1a10";
+  const winColor = "#283058";
+  const flagRed = "#c83030";
+  const poleColor = "#3a2a18";
+
+  const left = round(cx - r);
+  const right = round(cx + r);
+  const w = right - left;
+  const top = round(cy - r * 0.85);
+  const bottom = round(cy + r * 0.85);
+  const h = bottom - top;
+
+  // Drop shadow on ground
+  ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
   ctx.beginPath();
-  ctx.arc(cx, cy, radius, Math.PI, 2 * Math.PI);
-  ctx.fillStyle = "#e03333";
+  ctx.ellipse(cx, bottom + r * 0.08, r * 0.95, r * 0.18, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Bottom white half
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI);
-  ctx.fillStyle = "#f5f5f5";
-  ctx.fill();
+  // Main keep body
+  ctx.fillStyle = stone;
+  ctx.fillRect(left, top, w, h);
 
-  // Black band across middle
-  ctx.fillStyle = "#202020";
-  ctx.fillRect(cx - radius, cy - 1, radius * 2, 2);
+  // Right-side shading for depth
+  const shadeW = Math.max(1, round(r * 0.18));
+  ctx.fillStyle = stoneDark;
+  ctx.fillRect(right - shadeW, top, shadeW, h);
 
-  // Outline
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
-  ctx.strokeStyle = "#202020";
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
+  // Base shadow row
+  const baseShadowH = Math.max(1, round(r * 0.1));
+  ctx.fillStyle = stoneShadow;
+  ctx.fillRect(left, bottom - baseShadowH, w, baseShadowH);
 
-  // Center button
-  const btn = Math.max(1.5, radius * 0.32);
-  ctx.beginPath();
-  ctx.arc(cx, cy, btn, 0, 2 * Math.PI);
-  ctx.fillStyle = "#f5f5f5";
-  ctx.fill();
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = "#202020";
-  ctx.stroke();
+  // Merlons (crenellations) — 3 blocks with 2 gaps across 5 units
+  const unit = w / 5;
+  const merlonH = Math.max(2, round(r * 0.3));
+  ctx.fillStyle = stone;
+  for (const i of [0, 2, 4]) {
+    const mx = round(left + i * unit);
+    const mw = round(left + (i + 1) * unit) - mx;
+    ctx.fillRect(mx, top - merlonH, mw, merlonH);
+  }
+  // Merlon right-edge shading
+  ctx.fillStyle = stoneDark;
+  for (const i of [0, 2, 4]) {
+    const mx = round(left + (i + 1) * unit) - Math.max(1, round(r * 0.08));
+    ctx.fillRect(mx, top - merlonH, Math.max(1, round(r * 0.08)), merlonH);
+  }
+
+  // Arched gate (center bottom)
+  const gateW = Math.max(3, round(r * 0.55));
+  const gateH = Math.max(4, round(r * 0.7));
+  const gateX = round(cx - gateW / 2);
+  const gateY = bottom - gateH;
+  ctx.fillStyle = gateColor;
+  ctx.fillRect(gateX, gateY, gateW, gateH);
+  // Pseudo-arched top: trim corners by re-painting stone over them
+  ctx.fillStyle = stone;
+  const cornerW = Math.max(1, round(gateW * 0.22));
+  const cornerH = Math.max(1, round(gateH * 0.18));
+  ctx.fillRect(gateX, gateY, cornerW, cornerH);
+  ctx.fillRect(gateX + gateW - cornerW, gateY, cornerW, cornerH);
+
+  // Arrow-slit windows (left + right of gate, high on the wall)
+  const winW = Math.max(2, round(r * 0.14));
+  const winH = Math.max(3, round(r * 0.32));
+  const winY = top + round(h * 0.3);
+  ctx.fillStyle = winColor;
+  ctx.fillRect(round(left + w * 0.22 - winW / 2), winY, winW, winH);
+  ctx.fillRect(round(right - w * 0.22 - winW / 2) - winW, winY, winW, winH);
+
+  // Flag pole + flag on the right-most merlon
+  const flagBaseX = round(left + 4.5 * unit);
+  const flagBaseY = top - merlonH;
+  const poleH = Math.max(4, round(r * 0.55));
+  const poleW = Math.max(1, round(r * 0.08));
+  ctx.fillStyle = poleColor;
+  ctx.fillRect(flagBaseX - Math.floor(poleW / 2), flagBaseY - poleH, poleW, poleH);
+  ctx.fillStyle = flagRed;
+  ctx.fillRect(
+    flagBaseX + Math.ceil(poleW / 2),
+    flagBaseY - poleH + Math.max(1, round(r * 0.05)),
+    Math.max(3, round(r * 0.4)),
+    Math.max(2, round(r * 0.22))
+  );
 }
 
 export function drawTowers(
@@ -147,12 +205,7 @@ export function drawTowers(
     const cx = ox + t.col * cellSize + cellSize / 2;
     const cy = oy + t.row * cellSize + cellSize / 2;
     const r = cellSize * 1.4;
-    // Soft drop shadow under ball
-    ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + r - 1, r - 2, 3, 0, 0, Math.PI * 2);
-    ctx.fill();
-    drawPokeBall(ctx, cx, cy, r);
+    drawCastle(ctx, cx, cy, r);
   }
   ctx.restore();
 }

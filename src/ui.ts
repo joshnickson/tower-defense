@@ -65,7 +65,7 @@ export function drawUI(
   ctx.font = `9px ${FONT_FAMILY}`;
   ctx.fillStyle = "#606060";
   ctx.textAlign = "right";
-  ctx.fillText(`Ball $${config.tower.cost}`, x + w - 16, y + 20);
+  ctx.fillText(`Castle $${config.tower.cost}`, x + w - 16, y + 20);
 
   ctx.restore();
 
