@@ -1,13 +1,36 @@
 const canvas = document.getElementById("game") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d")!;
 
-canvas.width = 800;
-canvas.height = 600;
+function resize(): void {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
 
-ctx.fillStyle = "#1a1a2e";
-ctx.fillRect(0, 0, canvas.width, canvas.height);
+window.addEventListener("resize", resize);
+resize();
 
-ctx.fillStyle = "#e0e0e0";
-ctx.font = "24px monospace";
-ctx.textAlign = "center";
-ctx.fillText("Tower Defense", canvas.width / 2, canvas.height / 2);
+function update(_dt: number): void {
+  // game logic goes here
+}
+
+function draw(): void {
+  ctx.fillStyle = "#3a7d44";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+let lastTime = 0;
+
+function loop(timestamp: number): void {
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.1); // seconds, capped at 100ms
+  lastTime = timestamp;
+
+  update(dt);
+  draw();
+
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame((timestamp) => {
+  lastTime = timestamp;
+  requestAnimationFrame(loop);
+});
