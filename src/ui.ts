@@ -23,7 +23,12 @@ function drawDialogueBox(
   ctx.strokeRect(x + 7.5, y + 7.5, w - 15, h - 15);
 }
 
-export function drawUI(ctx: CanvasRenderingContext2D, gs: GameState): void {
+export function drawUI(
+  ctx: CanvasRenderingContext2D,
+  gs: GameState,
+  canvasWidth: number = ctx.canvas.width,
+  canvasHeight: number = ctx.canvas.height
+): void {
   ctx.save();
   ctx.imageSmoothingEnabled = false;
 
@@ -68,9 +73,9 @@ export function drawUI(ctx: CanvasRenderingContext2D, gs: GameState): void {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
-    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-    const cw = ctx.canvas.width, ch = ctx.canvas.height;
+    const cw = canvasWidth, ch = canvasHeight;
     const bw = 480, bh = 180;
     const bx = Math.floor((cw - bw) / 2);
     const by = Math.floor((ch - bh) / 2);
