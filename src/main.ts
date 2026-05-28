@@ -1,3 +1,6 @@
+import { drawGrid } from "./grid";
+import { drawPath } from "./path";
+
 const canvas = document.getElementById("game") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d")!;
 
@@ -16,12 +19,15 @@ function update(_dt: number): void {
 function draw(): void {
   ctx.fillStyle = "#3a7d44";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  drawPath(ctx);
+  drawGrid(ctx, canvas.width, canvas.height);
 }
 
 let lastTime = 0;
 
 function loop(timestamp: number): void {
-  const dt = Math.min((timestamp - lastTime) / 1000, 0.1); // seconds, capped at 100ms
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.1);
   lastTime = timestamp;
 
   update(dt);
