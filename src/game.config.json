@@ -8,13 +8,17 @@
     "background": "#b6d8d9",
     "gridOverlay": "rgba(0, 0, 0, 0.15)",
     "gridLines": "rgba(0, 0, 0, 0.18)",
-    "pathBorder": "#2a6fa8",
+    "pathBorder": "#5baee0",
     "pathFill": "#5baee0"
+  },
+  "enemy": {
+    "speed": 80,
+    "radius": 6
   },
   "path": {
     "pathWidth": 5,
     "waypoints": [
-      [0,  24],
+      [0, 24],
       [10, 18],
       [20, 30],
       [32, 12],

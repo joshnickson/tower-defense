@@ -13,6 +13,10 @@ export interface GameConfig {
     pathBorder: string;
     pathFill: string;
   };
+  enemy: {
+    speed: number;
+    radius: number;
+  };
   path: {
     pathWidth: number;
     waypoints: [number, number][];

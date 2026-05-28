@@ -1,5 +1,10 @@
 import config from "./config";
 
+export function cellCenter(col: number, row: number, ox: number, oy: number): { x: number; y: number } {
+  const { cellSize } = config.grid;
+  return { x: ox + col * cellSize + cellSize / 2, y: oy + row * cellSize + cellSize / 2 };
+}
+
 export function gridOffset(canvasWidth: number, canvasHeight: number): { x: number; y: number } {
   const { cellSize, cols, rows } = config.grid;
   return {

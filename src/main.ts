@@ -1,20 +1,33 @@
 import config from "./config";
 import { drawGrid } from "./grid";
 import { drawPath } from "./path";
+import { Enemy } from "./enemy";
 
 const canvas = document.getElementById("game") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d")!;
 
+let enemies: Enemy[] = [];
+let spawnTimer = 0;
+const SPAWN_INTERVAL = 2;
+
 function resize(): void {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
+  enemies = [];
+  spawnTimer = 0;
 }
 
 window.addEventListener("resize", resize);
 resize();
 
-function update(_dt: number): void {
-  // game logic goes here
+function update(dt: number): void {
+  spawnTimer += dt;
+  if (spawnTimer >= SPAWN_INTERVAL) {
+    spawnTimer -= SPAWN_INTERVAL;
+    enemies.push(new Enemy(canvas.width, canvas.height));
+  }
+  for (const e of enemies) e.update(dt);
+  enemies = enemies.filter(e => !e.done);
 }
 
 function draw(): void {
@@ -23,6 +36,7 @@ function draw(): void {
 
   drawPath(ctx, canvas.width, canvas.height);
   drawGrid(ctx, canvas.width, canvas.height);
+  for (const e of enemies) e.draw(ctx);
 }
 
 let lastTime = 0;

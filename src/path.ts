@@ -1,10 +1,5 @@
 import config from "./config";
-import { gridOffset } from "./grid";
-
-function cellCenter(col: number, row: number, ox: number, oy: number): { x: number; y: number } {
-  const { cellSize } = config.grid;
-  return { x: ox + col * cellSize + cellSize / 2, y: oy + row * cellSize + cellSize / 2 };
-}
+import { gridOffset, cellCenter } from "./grid";
 
 function tracePath(ctx: CanvasRenderingContext2D, waypoints: [number, number][], ox: number, oy: number): void {
   const pts = waypoints.map(([col, row]) => cellCenter(col, row, ox, oy));
