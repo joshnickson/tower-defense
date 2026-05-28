@@ -42,9 +42,14 @@ canvas.addEventListener("click", (e) => {
 });
 
 function resize(): void {
+  const oldOffset = gridOffset(canvas.width, canvas.height);
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
+  const newOffset = gridOffset(canvas.width, canvas.height);
+  const dx = newOffset.x - oldOffset.x;
+  const dy = newOffset.y - oldOffset.y;
   for (const e of enemies) e.resize(canvas.width, canvas.height);
+  for (const p of projectiles) p.shift(dx, dy);
 }
 
 window.addEventListener("resize", resize);

@@ -14,6 +14,11 @@ export class Projectile {
     this.target = target;
   }
 
+  shift(dx: number, dy: number): void {
+    this.x += dx;
+    this.y += dy;
+  }
+
   update(dt: number): void {
     if (this.done) return;
     if (this.target.done) {
