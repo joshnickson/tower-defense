@@ -32,7 +32,13 @@ export function drawPath(ctx: CanvasRenderingContext2D, canvasWidth: number, can
   const { x: ox, y: oy } = gridOffset(canvasWidth, canvasHeight);
   const widthPx = pathWidth * cellSize;
 
+  const { cols, rows } = config.grid;
+
   ctx.save();
+  ctx.beginPath();
+  ctx.rect(ox, oy, cols * cellSize, rows * cellSize);
+  ctx.clip();
+
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
