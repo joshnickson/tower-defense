@@ -1,0 +1,26 @@
+{
+  "grid": {
+    "cellSize": 16,
+    "cols": 96,
+    "rows": 48
+  },
+  "colors": {
+    "background": "#b6d8d9",
+    "gridOverlay": "rgba(0, 0, 0, 0.15)",
+    "gridLines": "rgba(0, 0, 0, 0.18)",
+    "pathBorder": "#7a4f1a",
+    "pathFill": "#c8943a"
+  },
+  "path": {
+    "waypoints": [
+      [0, 3],
+      [5, 3],
+      [5, 9],
+      [12, 9],
+      [12, 2],
+      [18, 2],
+      [18, 10],
+      [23, 10]
+    ]
+  }
+}

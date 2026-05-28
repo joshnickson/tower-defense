@@ -1,3 +1,4 @@
+import config from "./config";
 import { drawGrid } from "./grid";
 import { drawPath } from "./path";
 
@@ -17,7 +18,7 @@ function update(_dt: number): void {
 }
 
 function draw(): void {
-  ctx.fillStyle = "#b6d8d9";
+  ctx.fillStyle = config.colors.background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   drawPath(ctx, canvas.width, canvas.height);
