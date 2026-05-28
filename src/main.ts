@@ -13,8 +13,7 @@ const SPAWN_INTERVAL = 2;
 function resize(): void {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
-  enemies = [];
-  spawnTimer = 0;
+  for (const e of enemies) e.resize(canvas.width, canvas.height);
 }
 
 window.addEventListener("resize", resize);
