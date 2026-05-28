@@ -5,6 +5,7 @@ export class Enemy {
   x: number;
   y: number;
   done: boolean = false;
+  hp: number;
 
   private polyline: PathPolyline;
   private distTraveled: number = 0;
@@ -13,6 +14,16 @@ export class Enemy {
     this.polyline = buildPathPolyline(canvasWidth, canvasHeight);
     this.x = this.polyline.points[0]!.x;
     this.y = this.polyline.points[0]!.y;
+    this.hp = config.enemy.hp;
+  }
+
+  get progress(): number {
+    return this.distTraveled;
+  }
+
+  takeDamage(amount: number): void {
+    this.hp -= amount;
+    if (this.hp <= 0) this.done = true;
   }
 
   resize(canvasWidth: number, canvasHeight: number): void {

@@ -1,9 +1,42 @@
 import config from "./config";
 import { gridOffset } from "./grid";
+import { Enemy } from "./enemy";
+import { Projectile } from "./projectile";
 
-export interface TowerData {
+export class Tower {
   col: number;
   row: number;
+  private cooldown: number = 0;
+
+  constructor(col: number, row: number) {
+    this.col = col;
+    this.row = row;
+  }
+
+  // Targets the enemy that has traveled the farthest (closest to end).
+  // Returns a new Projectile if fired this frame, otherwise null.
+  update(dt: number, enemies: Enemy[], canvasWidth: number, canvasHeight: number): Projectile | null {
+    this.cooldown -= dt;
+    if (this.cooldown > 0) return null;
+
+    const { x: ox, y: oy } = gridOffset(canvasWidth, canvasHeight);
+    const { cellSize } = config.grid;
+    const rangePx = config.tower.range * cellSize;
+    const cx = ox + this.col * cellSize + cellSize / 2;
+    const cy = oy + this.row * cellSize + cellSize / 2;
+
+    let target: Enemy | null = null;
+    for (const e of enemies) {
+      if (Math.hypot(e.x - cx, e.y - cy) <= rangePx) {
+        if (!target || e.progress > target.progress) target = e;
+      }
+    }
+
+    if (!target) return null;
+
+    this.cooldown = 1 / config.tower.fireRate;
+    return new Projectile(cx, cy, target);
+  }
 }
 
 // Computes path-blocked cells in grid space — canvas-size independent since
@@ -14,7 +47,6 @@ export function buildPathCells(): Set<string> {
   const halfWidth = Math.floor(pathWidth / 2);
   const SAMPLES = 20;
 
-  // Work in grid-unit coordinates (col+0.5, row+0.5 = cell centre)
   const wps = waypoints.map(([c, r]) => ({ x: c + 0.5, y: r + 0.5 }));
   const n = wps.length;
   const pts: { x: number; y: number }[] = [wps[0]!];
@@ -51,7 +83,7 @@ export function buildPathCells(): Set<string> {
   return cells;
 }
 
-export function canPlace(col: number, row: number, pathCells: Set<string>, towers: TowerData[]): boolean {
+export function canPlace(col: number, row: number, pathCells: Set<string>, towers: Tower[]): boolean {
   const { cols, rows } = config.grid;
   if (col < 0 || col >= cols || row < 0 || row >= rows) return false;
   if (pathCells.has(`${col},${row}`)) return false;
@@ -61,7 +93,7 @@ export function canPlace(col: number, row: number, pathCells: Set<string>, tower
 
 export function drawTowers(
   ctx: CanvasRenderingContext2D,
-  towers: TowerData[],
+  towers: Tower[],
   canvasWidth: number,
   canvasHeight: number
 ): void {
@@ -73,6 +105,29 @@ export function drawTowers(
   for (const t of towers) {
     ctx.fillRect(ox + t.col * cellSize + 1, oy + t.row * cellSize + 1, cellSize - 2, cellSize - 2);
   }
+  ctx.restore();
+}
+
+export function drawRangeCircle(
+  ctx: CanvasRenderingContext2D,
+  tower: Tower,
+  canvasWidth: number,
+  canvasHeight: number
+): void {
+  const { x: ox, y: oy } = gridOffset(canvasWidth, canvasHeight);
+  const { cellSize } = config.grid;
+  const cx = ox + tower.col * cellSize + cellSize / 2;
+  const cy = oy + tower.row * cellSize + cellSize / 2;
+  const rangePx = config.tower.range * cellSize;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, rangePx, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(42, 95, 184, 0.08)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(42, 95, 184, 0.5)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
   ctx.restore();
 }
 

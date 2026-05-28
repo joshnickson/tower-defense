@@ -2,7 +2,8 @@ import config from "./config";
 import { drawGrid, gridOffset } from "./grid";
 import { drawPath } from "./path";
 import { Enemy } from "./enemy";
-import { TowerData, buildPathCells, canPlace, drawTowers, drawHover } from "./tower";
+import { Projectile } from "./projectile";
+import { Tower, buildPathCells, canPlace, drawTowers, drawRangeCircle, drawHover } from "./tower";
 
 const canvas = document.getElementById("game") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d")!;
@@ -11,7 +12,8 @@ let enemies: Enemy[] = [];
 let spawnTimer = 0;
 const SPAWN_INTERVAL = 2;
 
-const towers: TowerData[] = [];
+const towers: Tower[] = [];
+const projectiles: Projectile[] = [];
 const pathCells = buildPathCells();
 let hoverCell: { col: number; row: number } | null = null;
 
@@ -35,7 +37,7 @@ canvas.addEventListener("mouseleave", () => {
 canvas.addEventListener("click", (e) => {
   const cell = canvasToCell(e.clientX, e.clientY);
   if (canPlace(cell.col, cell.row, pathCells, towers)) {
-    towers.push(cell);
+    towers.push(new Tower(cell.col, cell.row));
   }
 });
 
@@ -54,8 +56,23 @@ function update(dt: number): void {
     spawnTimer -= SPAWN_INTERVAL;
     enemies.push(new Enemy(canvas.width, canvas.height));
   }
+
   for (const e of enemies) e.update(dt);
-  enemies = enemies.filter(e => !e.done);
+
+  for (const t of towers) {
+    const p = t.update(dt, enemies, canvas.width, canvas.height);
+    if (p) projectiles.push(p);
+  }
+
+  for (const p of projectiles) p.update(dt);
+
+  // Remove finished projectiles and dead/done enemies
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    if (projectiles[i]!.done) projectiles.splice(i, 1);
+  }
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    if (enemies[i]!.done) enemies.splice(i, 1);
+  }
 }
 
 function draw(): void {
@@ -68,13 +85,20 @@ function draw(): void {
   drawTowers(ctx, towers, canvas.width, canvas.height);
   drawGrid(ctx, canvas.width, canvas.height);
 
+  // Range circle and hover — drawn after grid so they overlay grid lines
   if (hoverCell) {
     const { col, row } = hoverCell;
     if (col >= 0 && col < cols && row >= 0 && row < rows) {
-      drawHover(ctx, col, row, canPlace(col, row, pathCells, towers), canvas.width, canvas.height);
+      const hoveredTower = towers.find(t => t.col === col && t.row === row);
+      if (hoveredTower) {
+        drawRangeCircle(ctx, hoveredTower, canvas.width, canvas.height);
+      } else {
+        drawHover(ctx, col, row, canPlace(col, row, pathCells, towers), canvas.width, canvas.height);
+      }
     }
   }
 
+  for (const p of projectiles) p.draw(ctx);
   for (const e of enemies) e.draw(ctx);
 }
 

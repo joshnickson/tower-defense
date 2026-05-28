@@ -16,6 +16,14 @@ export interface GameConfig {
   enemy: {
     speed: number;
     radius: number;
+    hp: number;
+  };
+  tower: {
+    range: number;
+    fireRate: number;
+    projectileDamage: number;
+    projectileSpeed: number;
+    projectileRadius: number;
   };
   path: {
     pathWidth: number;
