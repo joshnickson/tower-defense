@@ -17,10 +17,10 @@ function update(_dt: number): void {
 }
 
 function draw(): void {
-  ctx.fillStyle = "#3a7d44";
+  ctx.fillStyle = "#b6d8d9";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  drawPath(ctx);
+  drawPath(ctx, canvas.width, canvas.height);
   drawGrid(ctx, canvas.width, canvas.height);
 }
 
