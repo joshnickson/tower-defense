@@ -1,10 +1,10 @@
 # Tower Defense Game
 
-A browser-based tower defense game with a retro pixel-art aesthetic inspired by Pokémon Fire Red.
+A browser-based tower defense game with a retro pixel-art aesthetic.
 
 Enemies march along a winding dirt path across a grassy field. Place castle towers on the grass to shoot them down before they reach the end. Each wave grows larger, and every kill earns gold to build more defenses.
 
-![Screenshot](docs/screenshot.png)
+<img width="1268" height="786" alt="image" src="https://github.com/user-attachments/assets/e2c24b54-da29-42e4-8d61-b8f535938488" />
 
 ## Gameplay
 
