@@ -11,6 +11,12 @@ const canvas = document.getElementById("game") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d")!;
 ctx.imageSmoothingEnabled = false;
 
+const offCanvas = document.createElement("canvas");
+const offCtx = offCanvas.getContext("2d")!;
+offCtx.imageSmoothingEnabled = false;
+
+let pixelSize = 4;
+
 const enemies: Enemy[] = [];
 const towers: Tower[] = [];
 const projectiles: Projectile[] = [];
@@ -18,12 +24,20 @@ const pathCells = buildPathCells();
 const gameState = new GameState();
 let hoverCell: { col: number; row: number } | null = null;
 
+const pixelSlider = document.getElementById("pixel-size") as HTMLInputElement;
+const pixelSizeVal = document.getElementById("pixel-size-val") as HTMLSpanElement;
+pixelSlider.addEventListener("input", () => {
+  pixelSize = parseInt(pixelSlider.value);
+  pixelSizeVal.textContent = String(pixelSize);
+  resize();
+});
+
 function canvasToCell(x: number, y: number): { col: number; row: number } {
-  const { x: ox, y: oy } = gridOffset(canvas.width, canvas.height);
+  const { x: ox, y: oy } = gridOffset(offCanvas.width, offCanvas.height);
   const { cellSize } = config.grid;
   return {
-    col: Math.floor((x - ox) / cellSize),
-    row: Math.floor((y - oy) / cellSize),
+    col: Math.floor((x / pixelSize - ox) / cellSize),
+    row: Math.floor((y / pixelSize - oy) / cellSize),
   };
 }
 
@@ -48,13 +62,19 @@ canvas.addEventListener("click", (e) => {
 });
 
 function resize(): void {
-  const oldOffset = gridOffset(canvas.width, canvas.height);
+  const oldOffset = gridOffset(
+    offCanvas.width || window.innerWidth,
+    offCanvas.height || window.innerHeight
+  );
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
-  const newOffset = gridOffset(canvas.width, canvas.height);
+  offCanvas.width = Math.max(1, Math.floor(window.innerWidth / pixelSize));
+  offCanvas.height = Math.max(1, Math.floor(window.innerHeight / pixelSize));
+  offCtx.imageSmoothingEnabled = false;
+  const newOffset = gridOffset(offCanvas.width, offCanvas.height);
   const dx = newOffset.x - oldOffset.x;
   const dy = newOffset.y - oldOffset.y;
-  for (const e of enemies) e.resize(canvas.width, canvas.height);
+  for (const e of enemies) e.resize(offCanvas.width, offCanvas.height);
   for (const p of projectiles) p.shift(dx, dy);
 }
 
@@ -63,13 +83,13 @@ resize();
 
 function update(dt: number): void {
   if (gameState.tick(dt)) {
-    enemies.push(new Enemy(canvas.width, canvas.height));
+    enemies.push(new Enemy(offCanvas.width, offCanvas.height));
   }
 
   for (const e of enemies) e.update(dt);
 
   for (const t of towers) {
-    const p = t.update(dt, enemies, canvas.width, canvas.height);
+    const p = t.update(dt, enemies, offCanvas.width, offCanvas.height);
     if (p) projectiles.push(p);
   }
 
@@ -90,32 +110,38 @@ function update(dt: number): void {
 
 function draw(): void {
   const { cols, rows } = config.grid;
+  const ow = offCanvas.width;
+  const oh = offCanvas.height;
 
-  ctx.fillStyle = config.colors.background;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  offCtx.fillStyle = config.colors.background;
+  offCtx.fillRect(0, 0, ow, oh);
 
-  drawGrid(ctx, canvas.width, canvas.height);
-  drawPath(ctx, canvas.width, canvas.height);
-  drawTowers(ctx, towers, canvas.width, canvas.height);
+  drawGrid(offCtx, ow, oh);
+  drawPath(offCtx, ow, oh);
+  drawTowers(offCtx, towers, ow, oh);
 
   if (hoverCell && !gameState.gameOver) {
     const { col, row } = hoverCell;
     if (col >= 0 && col < cols && row >= 0 && row < rows) {
       const hoveredTower = towers.find(t => Math.abs(t.col - col) <= 1 && Math.abs(t.row - row) <= 1);
       if (hoveredTower) {
-        drawRangeCircle(ctx, hoveredTower, canvas.width, canvas.height);
+        drawRangeCircle(offCtx, hoveredTower, ow, oh);
       } else {
         const placeable = canPlace(col, row, pathCells, towers);
         const affordable = gameState.canAfford(config.tower.cost);
-        drawHover(ctx, col, row, placeable && affordable, canvas.width, canvas.height);
+        drawHover(offCtx, col, row, placeable && affordable, ow, oh);
       }
     }
   }
 
-  for (const p of projectiles) p.draw(ctx);
-  for (const e of enemies) e.draw(ctx);
+  for (const p of projectiles) p.draw(offCtx);
+  for (const e of enemies) e.draw(offCtx);
 
-  drawUI(ctx, gameState);
+  drawUI(offCtx, gameState);
+
+  // Scale offscreen canvas to main canvas — imageSmoothingEnabled=false gives the blocky pixel look
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
 }
 
 let lastTime = 0;
