@@ -101,7 +101,7 @@ function draw(): void {
   if (hoverCell && !gameState.gameOver) {
     const { col, row } = hoverCell;
     if (col >= 0 && col < cols && row >= 0 && row < rows) {
-      const hoveredTower = towers.find(t => t.col === col && t.row === row);
+      const hoveredTower = towers.find(t => Math.abs(t.col - col) <= 1 && Math.abs(t.row - row) <= 1);
       if (hoveredTower) {
         drawRangeCircle(ctx, hoveredTower, canvas.width, canvas.height);
       } else {

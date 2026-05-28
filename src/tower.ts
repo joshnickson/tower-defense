@@ -83,11 +83,17 @@ export function buildPathCells(): Set<string> {
   return cells;
 }
 
+// col,row is the center cell of the 3x3 footprint.
 export function canPlace(col: number, row: number, pathCells: Set<string>, towers: Tower[]): boolean {
   const { cols, rows } = config.grid;
-  if (col < 0 || col >= cols || row < 0 || row >= rows) return false;
-  if (pathCells.has(`${col},${row}`)) return false;
-  if (towers.some(t => t.col === col && t.row === row)) return false;
+  for (let dc = -1; dc <= 1; dc++) {
+    for (let dr = -1; dr <= 1; dr++) {
+      const c = col + dc, r = row + dr;
+      if (c < 0 || c >= cols || r < 0 || r >= rows) return false;
+      if (pathCells.has(`${c},${r}`)) return false;
+    }
+  }
+  if (towers.some(t => Math.abs(t.col - col) <= 2 && Math.abs(t.row - row) <= 2)) return false;
   return true;
 }
 
@@ -140,12 +146,13 @@ export function drawTowers(
   for (const t of towers) {
     const cx = ox + t.col * cellSize + cellSize / 2;
     const cy = oy + t.row * cellSize + cellSize / 2;
+    const r = cellSize * 1.4;
     // Soft drop shadow under ball
     ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
     ctx.beginPath();
-    ctx.ellipse(cx, cy + cellSize / 2 - 1, cellSize / 2 - 1, 2, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy + r - 1, r - 2, 3, 0, 0, Math.PI * 2);
     ctx.fill();
-    drawPokeBall(ctx, cx, cy, cellSize / 2 - 1);
+    drawPokeBall(ctx, cx, cy, r);
   }
   ctx.restore();
 }
@@ -184,13 +191,15 @@ export function drawHover(
 ): void {
   const { x: ox, y: oy } = gridOffset(canvasWidth, canvasHeight);
   const { cellSize } = config.grid;
-  const x = ox + col * cellSize;
-  const y = oy + row * cellSize;
+  // Highlight the full 3x3 footprint centered on col,row
+  const x = ox + (col - 1) * cellSize;
+  const y = oy + (row - 1) * cellSize;
+  const size = cellSize * 3;
   ctx.save();
   ctx.fillStyle = valid ? "rgba(255, 240, 180, 0.45)" : "rgba(200, 50, 50, 0.35)";
-  ctx.fillRect(x, y, cellSize, cellSize);
+  ctx.fillRect(x, y, size, size);
   ctx.strokeStyle = valid ? "#fff8c8" : "#ff8080";
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(x + 0.5, y + 0.5, cellSize - 1, cellSize - 1);
+  ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
   ctx.restore();
 }
